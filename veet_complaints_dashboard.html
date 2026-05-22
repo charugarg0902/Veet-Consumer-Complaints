@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veet Cream — Consumer Complaints Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #F4F1EC;
+    --surface: #FDFCFA;
+    --surface2: #ECEAE4;
+    --ink: #18160F;
+    --ink2: #5C5850;
+    --ink3: #9C9890;
+    --border: rgba(24,22,15,0.09);
+    --border2: rgba(24,22,15,0.05);
+    --c-eff: #1D4E89;
+    --c-skin: #B03A2E;
+    --c-qual: #CA6F1E;
+    --c-pack: #6C3483;
+    --c-other: #AAA59F;
+    --c-burn: #C0392B;
+    --c-irrit: #E74C3C;
+    --c-sens: #922B21;
+    --c-disco: #F1948A;
+    --c-blist: #7B241C;
+    --r: 10px;
+    --r-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 44px 32px 72px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hdr-left { display: flex; align-items: center; gap: 16px; }
+  .logo {
+    width: 48px; height: 48px;
+    background: var(--ink);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo span {
+    color: #fff;
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+  }
+  .hdr-titles h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+  }
+  .hdr-titles p {
+    font-size: 12px;
+    color: var(--ink3);
+    margin-top: 3px;
+  }
+  .hdr-right { text-align: right; }
+  .hdr-period {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink3);
+  }
+  .hdr-conf {
+    font-size: 11px;
+    color: var(--ink3);
+    margin-top: 4px;
+  }
+
+  /* ── KPI ROW ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi.k-red::after   { background: var(--c-skin); }
+  .kpi.k-blue::after  { background: var(--c-eff); }
+  .kpi.k-amber::after { background: var(--c-qual); }
+  .kpi.k-grn::after   { background: #27745A; }
+  .kpi-lbl {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 7px;
+  }
+  .kpi-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 38px;
+    line-height: 1;
+    color: var(--ink);
+    margin-bottom: 5px;
+  }
+  .kpi-note { font-size: 11px; color: var(--ink3); }
+  .pill {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .pill-up   { background: #FCEBEB; color: #A32D2D; }
+  .pill-warn { background: #FEF3E2; color: #854F0B; }
+
+  /* ── SECTION LABEL ── */
+  .sec-lbl {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border2);
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--r-lg);
+    padding: 22px 24px;
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .card-sub {
+    font-size: 11px;
+    color: var(--ink3);
+    margin-bottom: 16px;
+  }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .mb16 { margin-bottom: 16px; }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink2); }
+  .ls { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── THEME BARS ── */
+  .theme-rows { display: flex; flex-direction: column; gap: 14px; }
+  .theme-row  { display: flex; align-items: center; gap: 12px; }
+  .t-name { flex: 0 0 180px; }
+  .t-name strong { display: block; font-size: 13px; font-weight: 500; color: var(--ink); }
+  .t-name em { font-style: normal; font-size: 10px; color: var(--ink3); }
+  .t-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .t-fill  { height: 8px; border-radius: 4px; }
+  .t-pct { font-size: 13px; font-weight: 600; color: var(--ink); min-width: 38px; text-align: right; }
+  .t-n   { font-size: 11px; color: var(--ink3); min-width: 30px; text-align: right; }
+
+  /* ── INSIGHT CARDS ── */
+  .insights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .ins {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    padding: 18px 20px;
+  }
+  .ins-icon {
+    font-size: 20px;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .ins-head {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 7px;
+    line-height: 1.35;
+  }
+  .ins-body {
+    font-size: 12px;
+    color: var(--ink2);
+    line-height: 1.65;
+  }
+  .ins-tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .tag-r { background: #FCEBEB; color: #A32D2D; }
+  .tag-a { background: #FEF3E2; color: #854F0B; }
+  .tag-b { background: #EAF7F0; color: #1A5E3A; }
+
+  /* ── KEYWORDS ── */
+  .kw-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 14px;
+  }
+  .kw {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--ink2);
+    background: var(--surface);
+  }
+  .kw.hot  { background: #FCEBEB; border-color: #F5C1C1; color: #A32D2D; }
+  .kw.warm { background: #FEF3E2; border-color: #FAD89A; color: #7D4E00; }
+  .kw.cool { background: #E9F0FA; border-color: #B5CFF4; color: #1A4A85; }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 48px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  footer p { font-size: 11px; color: var(--ink3); }
+
+  canvas { display: block; }
+
+  /* ── TABS ── */
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .tab {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 13px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--ink2);
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .tab:hover { background: var(--surface); color: var(--ink); }
+  .tab.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .kw-panel { display: none; }
+  .kw-panel.active { display: block; }
+  .kw-panel-meta {
+    font-size: 11px;
+    color: var(--ink3);
+    margin-bottom: 10px;
+  }
+  .kw-panel-meta strong { color: var(--ink2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="hdr-left">
+      <div class="logo"><span>V</span></div>
+      <div class="hdr-titles">
+        <h1>Consumer Complaints Intelligence</h1>
+        <p>Veet Hair Removal Cream · India Market · Sentiment &amp; Theme Analysis</p>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-period">Mar 2024 – Apr 2026</div>
+      <div class="hdr-conf">Senior Leadership Review &nbsp;·&nbsp; Confidential</div>
+    </div>
+  </header>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-row">
+    <div class="kpi k-red">
+      <div class="kpi-lbl">Total complaints</div>
+      <div class="kpi-val">679</div>
+      <div class="kpi-note">Across 10 quarters</div>
+    </div>
+    <div class="kpi k-blue">
+      <div class="kpi-lbl">Peak quarter</div>
+      <div class="kpi-val">119</div>
+      <div class="kpi-note">Q2 2025 — highest on record</div>
+    </div>
+    <div class="kpi k-amber">
+      <div class="kpi-lbl">Primary concern</div>
+      <div class="kpi-val">54%</div>
+      <div class="kpi-note">Efficacy — product doesn't remove hair</div>
+    </div>
+    <div class="kpi k-grn">
+      <div class="kpi-lbl">Skin safety share</div>
+      <div class="kpi-val">35%</div>
+      <div class="kpi-note">Burns, rashes, blisters <span class="pill pill-up">↑ persistent</span></div>
+    </div>
+  </div>
+
+  <!-- VOLUME TREND -->
+  <div class="sec-lbl">Complaint volume trend</div>
+  <div class="card mb16">
+    <div class="card-title">Total complaints by quarter — themed breakdown</div>
+    <div class="card-sub">679 complaints bucketed into strategic themes across 10 quarters</div>
+    <div class="legend">
+      <span class="leg"><span class="ls" style="background:var(--c-eff)"></span>Efficacy</span>
+      <span class="leg"><span class="ls" style="background:var(--c-skin)"></span>Skin safety</span>
+      <span class="leg"><span class="ls" style="background:var(--c-qual)"></span>Product quality</span>
+      <span class="leg"><span class="ls" style="background:var(--c-pack)"></span>Packaging &amp; delivery</span>
+      <span class="leg"><span class="ls" style="background:var(--c-other)"></span>Other</span>
+    </div>
+    <div style="position:relative;width:100%;height:260px;">
+      <canvas id="stackedChart" role="img" aria-label="Stacked bar chart of Veet complaint themes by quarter, Q1 2024 to Q2 2026. Efficacy and skin safety dominate throughout, peaking in Q2 2025.">Efficacy and skin safety complaints dominate every quarter, peaking at 119 total in Q2 2025.</canvas>
+    </div>
+  </div>
+
+  <!-- THEME BREAKDOWN + SKIN SAFETY DETAIL -->
+  <div class="row2">
+    <div class="card">
+      <div class="card-title">Theme breakdown</div>
+      <div class="card-sub">Full period · 679 complaints</div>
+      <div class="theme-rows">
+        <div class="theme-row">
+          <div class="t-name"><strong>Efficacy</strong><em>Product doesn't remove hair</em></div>
+          <div class="t-track"><div class="t-fill" style="width:54%;background:var(--c-eff)"></div></div>
+          <div class="t-pct">54%</div>
+          <div class="t-n">364</div>
+        </div>
+        <div class="theme-row">
+          <div class="t-name"><strong>Skin safety</strong><em>Burns, rashes, allergies</em></div>
+          <div class="t-track"><div class="t-fill" style="width:35%;background:var(--c-skin)"></div></div>
+          <div class="t-pct">35%</div>
+          <div class="t-n">236</div>
+        </div>
+        <div class="theme-row">
+          <div class="t-name"><strong>Product quality</strong><em>Texture, odour, colour</em></div>
+          <div class="t-track"><div class="t-fill" style="width:7%;background:var(--c-qual)"></div></div>
+          <div class="t-pct">7%</div>
+          <div class="t-n">46</div>
+        </div>
+        <div class="theme-row">
+          <div class="t-name"><strong>Packaging &amp; delivery</strong><em>Damaged, empty, missing parts</em></div>
+          <div class="t-track"><div class="t-fill" style="width:3%;background:var(--c-pack)"></div></div>
+          <div class="t-pct">3%</div>
+          <div class="t-n">20</div>
+        </div>
+        <div class="theme-row">
+          <div class="t-name"><strong>Other</strong><em>Miscellaneous</em></div>
+          <div class="t-track"><div class="t-fill" style="width:2%;background:var(--c-other)"></div></div>
+          <div class="t-pct">2%</div>
+          <div class="t-n">13</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Skin safety signals — sub-theme evolution</div>
+      <div class="card-sub">236 skin-related complaints tracked quarterly</div>
+      <div class="legend">
+        <span class="leg"><span class="ls" style="background:#C0392B"></span>Skin sensitivity</span>
+        <span class="leg"><span class="ls" style="background:#E67E22"></span>Burning sensation</span>
+        <span class="leg"><span class="ls" style="background:#8E44AD"></span>Skin irritation</span>
+        <span class="leg"><span class="ls" style="background:#1A8A6E"></span>Discolouration</span>
+        <span class="leg"><span class="ls" style="background:#2471A3"></span>Blisters &amp; burns</span>
+      </div>
+      <div style="position:relative;width:100%;height:220px;">
+        <canvas id="skinChart" role="img" aria-label="Stacked bar chart of skin safety complaint sub-types by quarter. Skin sensitivity and burning sensation are persistent throughout.">Skin sensitivity peaks sharply in Q2 2025 with 21 cases. Burning sensation is consistent across all quarters.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSUMER VOICE — PERIOD WISE -->
+  <div class="sec-lbl">Consumer voice — period-wise sentiment signals</div>
+  <div class="card mb16">
+    <div class="card-title">Top complaint keywords by quarter</div>
+    <div class="card-sub">Click a quarter to see its dominant consumer signals — colour indicates signal type</div>
+
+    <!-- TAB BAR -->
+    <div class="tab-bar" id="tabBar">
+      <button class="tab active" data-q="0">Q1 2024</button>
+      <button class="tab" data-q="1">Q2 2024</button>
+      <button class="tab" data-q="2">Q3 2024</button>
+      <button class="tab" data-q="3">Q4 2024</button>
+      <button class="tab" data-q="4">Q1 2025</button>
+      <button class="tab" data-q="5">Q2 2025</button>
+      <button class="tab" data-q="6">Q3 2025</button>
+      <button class="tab" data-q="7">Q4 2025</button>
+      <button class="tab" data-q="8">Q1 2026</button>
+      <button class="tab" data-q="9">Apr 2026</button>
+    </div>
+
+    <!-- PANELS -->
+    <div id="kwPanels"></div>
+
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border2);display:flex;gap:20px;flex-wrap:wrap;">
+      <span style="font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:5px;"><span style="display:inline-block;width:10px;height:10px;background:#FCEBEB;border:1px solid #F5C1C1;border-radius:2px;"></span>Efficacy &amp; skin safety</span>
+      <span style="font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:5px;"><span style="display:inline-block;width:10px;height:10px;background:#FEF3E2;border:1px solid #FAD89A;border-radius:2px;"></span>Quality &amp; brand trust erosion</span>
+      <span style="font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:5px;"><span style="display:inline-block;width:10px;height:10px;background:#E9F0FA;border:1px solid #B5CFF4;border-radius:2px;"></span>Packaging &amp; distribution</span>
+    </div>
+  </div>
+
+  <!-- STRATEGIC INSIGHTS -->
+  <div class="sec-lbl">Strategic insights for leadership</div>
+  <div class="insights">
+    <div class="ins">
+      <span class="ins-icon">⚗️</span>
+      <div class="ins-head">Formulation: the core crisis</div>
+      <div class="ins-body">54% of all complaints report zero hair removal — even after 10–30 min application. Long-term loyal users (5–15 years) explicitly state "quality has changed." This is not a usage error pattern. A formulation audit is non-negotiable.</div>
+      <span class="ins-tag tag-r">Immediate action</span>
+    </div>
+    <div class="ins">
+      <span class="ins-icon">🔍</span>
+      <div class="ins-head">Counterfeit proliferation</div>
+      <div class="ins-body">From Q3 2025, independent consumers describe the same fingerprint: different cream colour, watery texture, unscanneable barcodes — on products from Flipkart, Zepto, and local stores. This is a distribution integrity emergency, not isolated incidents.</div>
+      <span class="ins-tag tag-a">Investigate now</span>
+    </div>
+    <div class="ins">
+      <span class="ins-icon">🛡️</span>
+      <div class="ins-head">Loyal consumers are leaving</div>
+      <div class="ins-body">Multiple verbatims reference 5–15 years of brand loyalty. "Not as good as it used to be," "first time facing this issue," and "switching to another brand" signal that the brand's equity is being actively eroded among its highest-value users.</div>
+      <span class="ins-tag tag-b">Brand risk</span>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Veet India · Consumer Complaints Analysis · Mar 2024 – Apr 2026 · n = 679</p>
+    <p>Confidential — for internal leadership use only</p>
+  </footer>
+
+</div>
+
+<script>
+const qs = ['Q1 2024','Q2 2024','Q3 2024','Q4 2024','Q1 2025','Q2 2025','Q3 2025','Q4 2025','Q1 2026','Apr 2026'];
+
+const gridC = 'rgba(24,22,15,0.06)';
+const axisC = '#9C9890';
+
+const baseOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: { display: false },
+    tooltip: { mode: 'index', intersect: false, padding: 10, bodySpacing: 4 }
+  },
+  scales: {
+    x: {
+      stacked: true,
+      ticks: { color: axisC, font: { size: 11, family: 'DM Sans' }, autoSkip: false, maxRotation: 40 },
+      grid: { display: false },
+      border: { display: false }
+    },
+    y: {
+      stacked: true,
+      ticks: { color: axisC, font: { size: 11, family: 'DM Sans' } },
+      grid: { color: gridC },
+      border: { display: false }
+    }
+  }
+};
+
+/* STACKED MAIN CHART */
+new Chart(document.getElementById('stackedChart'), {
+  type: 'bar',
+  data: {
+    labels: qs,
+    datasets: [
+      { label: 'Efficacy',              data: [13,37,39,41,21,61,60,52,33,7],  backgroundColor: '#1D4E89' },
+      { label: 'Skin safety',           data: [12,25,16,29,27,44,33,30,16,4],  backgroundColor: '#B03A2E' },
+      { label: 'Product quality',       data: [1, 5, 7, 5, 4, 6, 9, 8, 1, 0],  backgroundColor: '#CA6F1E' },
+      { label: 'Packaging & delivery',  data: [1, 0, 2, 1, 2, 6, 5, 1, 2, 0],  backgroundColor: '#6C3483' },
+      { label: 'Other',                 data: [1, 0, 2, 8, 0, 2, 0, 0, 0, 0],  backgroundColor: '#AAA59F' }
+    ]
+  },
+  options: baseOpts
+});
+
+/* PERIOD-WISE KEYWORDS */
+const periods = [
+  {
+    label: 'Q1 2024', n: 28,
+    summary: 'Early signals — off-label usage &amp; mild skin reactions dominate',
+    kws: [
+      { text: 'product used on face / off-label', cls: 'hot' },
+      { text: 'not removing hair', cls: 'hot' },
+      { text: 'skin sensitivity', cls: 'hot' },
+      { text: 'burning sensation', cls: 'hot' },
+      { text: 'allergic reaction', cls: 'warm' },
+      { text: 'no effect after 10 mins', cls: 'warm' },
+    ]
+  },
+  {
+    label: 'Q2 2024', n: 67,
+    summary: 'Volume spikes — efficacy failure becomes the loudest complaint',
+    kws: [
+      { text: 'not removing hair at all', cls: 'hot' },
+      { text: 'used for 10+ years, first issue', cls: 'hot' },
+      { text: 'burning sensation', cls: 'hot' },
+      { text: 'skin sensitivity', cls: 'hot' },
+      { text: 'blisters after use', cls: 'warm' },
+      { text: 'unpleasant smell', cls: 'warm' },
+    ]
+  },
+  {
+    label: 'Q3 2024', n: 66,
+    summary: 'Off-label use surges; quality cracks start appearing',
+    kws: [
+      { text: 'used on face / eyebrows', cls: 'hot' },
+      { text: 'product not effective', cls: 'hot' },
+      { text: 'burning sensation', cls: 'hot' },
+      { text: 'skin discolouration', cls: 'warm' },
+      { text: 'product too watery', cls: 'warm' },
+      { text: 'cuts &amp; laceration from spatula', cls: 'warm' },
+    ]
+  },
+  {
+    label: 'Q4 2024', n: 84,
+    summary: 'Peak off-label period; allergic reactions &amp; quality noise rises',
+    kws: [
+      { text: 'used on face, caused reaction', cls: 'hot' },
+      { text: 'not removing hair', cls: 'hot' },
+      { text: 'burning sensation', cls: 'hot' },
+      { text: 'allergic reaction / rash', cls: 'warm' },
+      { text: 'skin sensitivity', cls: 'warm' },
+      { text: 'miscellaneous dissatisfaction', cls: 'cool' },
+    ]
+  },
+  {
+    label: 'Q1 2025', n: 54,
+    summary: 'Chemical burns emerge; counterfeit signals appear for first time',
+    kws: [
+      { text: 'not removing hair', cls: 'hot' },
+      { text: 'burning sensation', cls: 'hot' },
+      { text: 'skin sensitivity', cls: 'hot' },
+      { text: 'chemical burn on skin', cls: 'warm' },
+      { text: 'different colour than before', cls: 'warm' },
+      { text: 'quality has changed', cls: 'warm' },
+    ]
+  },
+  {
+    label: 'Q2 2025', n: 119,
+    summary: 'Record high — skin sensitivity explodes; brand trust under pressure',
+    kws: [
+      { text: 'not removing hair at all', cls: 'hot' },
+      { text: 'skin sensitivity — severe', cls: 'hot' },
+      { text: 'burning sensation', cls: 'hot' },
+      { text: 'used for years, quality dropped', cls: 'warm' },
+      { text: 'skin irritation &amp; redness', cls: 'warm' },
+      { text: 'skin discolouration', cls: 'warm' },
+    ]
+  },
+  {
+    label: 'Q3 2025', n: 107,
+    summary: 'Counterfeit surge — watery texture, odd smell, unscanned barcodes',
+    kws: [
+      { text: 'product completely ineffective', cls: 'hot' },
+      { text: 'skin sensitivity', cls: 'hot' },
+      { text: 'watery / odd consistency', cls: 'warm' },
+      { text: 'blisters after application', cls: 'warm' },
+      { text: 'duplicate / fake product suspected', cls: 'cool' },
+      { text: 'barcode not scanning at store', cls: 'cool' },
+    ]
+  },
+  {
+    label: 'Q4 2025', n: 91,
+    summary: 'Efficacy &amp; blisters persist; counterfeit concern consolidates',
+    kws: [
+      { text: 'not removing hair', cls: 'hot' },
+      { text: 'burning sensation', cls: 'hot' },
+      { text: 'blisters after use', cls: 'hot' },
+      { text: 'skin irritation', cls: 'warm' },
+      { text: 'skin sensitivity', cls: 'warm' },
+      { text: 'product looks different', cls: 'cool' },
+    ]
+  },
+  {
+    label: 'Q1 2026', n: 52,
+    summary: 'Volume moderating but core efficacy &amp; safety issues unchanged',
+    kws: [
+      { text: 'not removing hair', cls: 'hot' },
+      { text: 'burning sensation', cls: 'hot' },
+      { text: 'skin irritation', cls: 'hot' },
+      { text: 'skin sensitivity', cls: 'warm' },
+      { text: 'allergic reaction', cls: 'warm' },
+      { text: 'won\'t purchase again', cls: 'cool' },
+    ]
+  },
+  {
+    label: 'Apr 2026', n: 11,
+    summary: 'Early April — efficacy &amp; blisters remain top signals',
+    kws: [
+      { text: 'not removing hair', cls: 'hot' },
+      { text: 'blisters after use', cls: 'hot' },
+      { text: 'burning sensation', cls: 'warm' },
+      { text: 'skin sensitivity', cls: 'warm' },
+      { text: 'off-label use reaction', cls: 'warm' },
+    ]
+  },
+];
+
+const panels = document.getElementById('kwPanels');
+periods.forEach((p, i) => {
+  const div = document.createElement('div');
+  div.className = 'kw-panel' + (i === 0 ? ' active' : '');
+  div.id = 'panel-' + i;
+  div.innerHTML = `
+    <div class="kw-panel-meta"><strong>n = ${p.n} complaints</strong> &nbsp;·&nbsp; ${p.summary}</div>
+    <div class="kw-wrap">${p.kws.map(k => `<span class="kw ${k.cls}">${k.text}</span>`).join('')}</div>
+  `;
+  panels.appendChild(div);
+});
+
+document.getElementById('tabBar').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.kw-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + btn.dataset.q).classList.add('active');
+});
+new Chart(document.getElementById('skinChart'), {
+  type: 'bar',
+  data: {
+    labels: qs,
+    datasets: [
+      { label: 'Skin sensitivity',    data: [3, 8, 1, 6, 8,21,12, 5, 3, 1], backgroundColor: '#C0392B' },
+      { label: 'Burning sensation',   data: [3,10, 4, 9, 9,10, 5, 9, 5, 1], backgroundColor: '#E67E22' },
+      { label: 'Skin irritation',     data: [1, 1, 2, 2, 2, 4, 3, 4, 4, 0], backgroundColor: '#8E44AD' },
+      { label: 'Discolouration',      data: [1, 2, 4, 3, 0, 4, 1, 2, 1, 0], backgroundColor: '#1A8A6E' },
+      { label: 'Blisters & burns',    data: [4, 4, 5, 9, 8, 5,12,10, 3, 2], backgroundColor: '#2471A3' }
+    ]
+  },
+  options: {
+    ...baseOpts,
+    scales: {
+      x: { ...baseOpts.scales.x, stacked: true },
+      y: { ...baseOpts.scales.y, stacked: true }
+    }
+  }
+});
+</script>
+</body>
+</html>
